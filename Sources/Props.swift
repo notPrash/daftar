@@ -1,0 +1,71 @@
+import Foundation
+import simd
+
+/// Loose things you can pick up, hit and throw, and what you hit with.
+struct Props {
+  enum Kind: Int, CaseIterable { case tumbler, plant, bin, stool, carton, ball, chappal, duck, chair }
+  /// Small things in people's hands.
+  enum Carry: Int, CaseIterable { case glass, tumbler, file, stack, paper, phone, spanner, sweets, tiffin, parcel }
+  let part: [Int], carry: [Int], pigeon, wing, mouse, puddle, blank, ribbon, ringLight, led, shutter, auto, scooter, car, flyer, bat, board, pump, slipper, duck, crumb, drop, marigold, hour, minute, second, bell: Int
+  static let size: [Float] = [0.045, 0.15, 0.17, 0.36, 0.17, 0.034, 0.1, 0.075, 0.42], heavy: [Bool] = [false, false, false, true, false, false, false, false, true]
+  static let names = ["steel tumbler", "plant", "waste bin", "plastic chair", "carton", "tennis ball", "chappal", "rubber duck", "chair"]
+
+  init(_ r: Renderer, _ kit: Kit, _ s: Surfaces) {
+    func one(_ make: (inout Mesh) -> Void) -> Int { var m = Mesh(); make(&m); return r.part(m) }
+    let steel = Ink(0xc6cbd0, gloss: 0.9), wood = Ink(0xd9b27a, gloss: 0.35, layer: s.teak, map: V4(1, 1, 0, 0))
+    func chappal(_ m: inout Mesh) { // white rubber sole, blue straps
+      let line = (0..<22).map { k -> V2 in let a = Float(k) / 22 * 2 * .pi, y = sin(a) * 0.13; return V2(cos(a) * (0.043 + 0.007 * smooth(-0.13, 0.13, y)), y) }
+      m.add(slab(line, 0.012), Ink(0xf1efe8, gloss: 0.2), 0, -0.004, 0, rx: -.pi / 2); m.add(slab(line.map { $0 * 1.01 }, 0.006), Ink(0x2660b8, gloss: 0.2), 0, -0.012, 0, rx: -.pi / 2)
+      for e: Float in [-1, 1] { m.add(bar([V3(0, 0.002, -0.075), V3(0, 0.022, -0.06), V3(e * 0.024, 0.036, -0.02), V3(e * 0.041, 0.024, 0.02), V3(e * 0.043, 0.0, 0.035)], 0.0058, 7), Ink(0x2660b8, gloss: 0.35)) } }
+    func toy(_ m: inout Mesh) {
+      let c = Clay(lumps: [(.egg(V3(0, 0, 0), V3(0.062, 0.05, 0.078)), 0), (.ball(V3(0, 0.068, 0.034), 0.04), 0.03), (.limb(V3(0, 0.01, -0.06), V3(0, 0.045, -0.088), 0.02, 0.008), 0.03), (.block(V3(0, -0.06, 0), V3(0.1, 0.02, 0.1), 0.001), 0)])
+      m.add(Clay(lumps: Array(c.lumps.prefix(3))).mesh(V3(-0.09, -0.07, -0.12), V3(0.09, 0.13, 0.12), 0.009), Ink(0xf6c21c, gloss: 0.7)); m.add(ball(1, 12), Ink(0xe8641e, gloss: 0.6), 0, 0.06, 0.078, size: V3(0.02, 0.008, 0.02)); for e: Float in [-1, 1] { m.add(ball(0.0065, 8), Ink(0x141210, gloss: 1), e * 0.02, 0.082, 0.066) } }
+    part = [
+      one { $0.add(lathe([V2(0, -0.045), V2(0.03, -0.045), V2(0.037, 0.045), V2(0.0385, 0.047), V2(0.036, 0.045), V2(0.0295, -0.04), V2(0, -0.04)], 18), steel) },
+      one { m in m.add(lathe([V2(0, -0.15), V2(0.085, -0.15), V2(0.115, 0.07), V2(0.128, 0.07), V2(0.128, 0.1), V2(0.11, 0.1), V2(0, 0.08)], 20), Ink(0xa9573a)); var d = Dice("tulsi"); for k in 0..<46 { let a = Float(k) * 2.4, h = d.between(0.1, 0.5), w = 0.16 * (1 - (h - 0.1) * 1.1); m.add(ball(1, 6), Ink(d.pick([0x3f7a34, 0x55913f, 0x6ba84b, 0x2f6a2c])), cos(a) * w * d.between(0.4, 1), h, sin(a) * w * d.between(0.4, 1), rx: d.between(-0.6, 0.6), ry: a, rz: d.between(-0.6, 0.6), size: V3(0.036, 0.006, 0.022)) }; for k in 0..<5 { let a = Float(k) * 1.26; m.add(bar([V3(0, 0.06, 0), V3(cos(a) * 0.05, 0.25, sin(a) * 0.05), V3(cos(a) * 0.08, 0.42, sin(a) * 0.08)], 0.004, 5), 0x5c5a30) } },
+      one { m in m.add(lathe([V2(0, -0.17), V2(0.12, -0.17), V2(0.155, 0.16), V2(0.165, 0.165), V2(0.15, 0.16), V2(0.115, -0.15), V2(0, -0.15)], 22), Ink(0x3d6f8e, gloss: 0.4)); var d = Dice("paper"); for _ in 0..<9 { m.add(Clay(lumps: [(.egg(V3(), V3(0.036, 0.03, 0.034)), 0)]).mesh(V3(-0.05, -0.05, -0.05), V3(0.05, 0.05, 0.05), 0.021), 0xf3efe2, d.between(-0.07, 0.07), d.between(0.03, 0.13), d.between(-0.07, 0.07), rx: d.next() * 6, ry: d.next() * 6) } },
+      one { m in // moulded plastic chair, the kind every function hall owns five hundred of
+        let c = Ink(0xb23428, gloss: 0.55), y0: Float = -0.36; m.add(soft(0.42, 0.03, 0.4, 0.014), c, 0, y0 + 0.42, 0.01); for e: Float in [-1, 1] { for z: Float in [-0.17, 0.18] { m.add(bar([V3(e * 0.19, y0 + 0.42, z), V3(e * 0.225, y0 + 0.01, z * 1.25)], 0.02, 6), c) }; m.add(bar(curve([V3(e * 0.2, y0 + 0.42, 0.17), V3(e * 0.25, y0 + 0.62, 0.16), V3(e * 0.25, y0 + 0.64, -0.05), V3(e * 0.2, y0 + 0.62, -0.2)], 3), 0.017, 6), c); m.add(bar([V3(e * 0.19, y0 + 0.42, -0.18), V3(e * 0.2, y0 + 0.82, -0.27)], 0.018, 6), c) }
+        for k in 0..<5 { m.add(soft(0.045, 0.36, 0.014, 0.006), c, -0.14 + Float(k) * 0.07, y0 + 0.62, -0.225, rx: -0.21) }; m.add(soft(0.42, 0.07, 0.025, 0.012), c, 0, y0 + 0.82, -0.27, rx: -0.21) },
+      one { m in m.add(soft(0.36, 0.32, 0.3, 0.004), Ink(0xb98d5a)); m.add(box(0.362, 0.322, 0.05), Ink(0xd8b98a, gloss: 0.5)); m.add(box(0.1, 0.05, 0.302), Ink(0x8a3a2a), 0.08, -0.05, 0) },
+      one { m in m.add(ball(0.033, 16), Ink(0xc7dc3a)); m.add(ring(0.0328, 0.0012, 24), Ink(0xf4f4ec), 0, 0, 0, rx: 0.6) },
+      one(chappal), one(toy), kit.boss,
+    ]
+    let cover = Ink(0xc9b48c), red = Ink(0xa8352c)
+    carry = [kit.glass,
+      part[0],
+      one { m in m.add(soft(0.23, 0.31, 0.018, 0.004), cover); m.add(box(0.07, 0.012, 0.02), 0x6b2a22, 0, 0.1, 0) },
+      one { m in var d = Dice("stack"); for k in 0..<7 { m.add(soft(0.24, 0.03, 0.32, 0.004), Ink(d.pick([0xc9b48c, 0xa8352c, 0x6d7f8c, 0xd8c9a4])), d.between(-0.012, 0.012), Float(k) * 0.031, d.between(-0.012, 0.012), ry: d.between(-0.07, 0.07)) }; m.add(box(0.012, 0.225, 0.326), 0xd8c9a4, 0, 0.095, 0) },
+      one { m in m.add(sheet([[V3(-0.3, 0.2, 0.05), V3(-0.15, 0.2, 0.0), V3(0, 0.2, 0.03), V3(0.15, 0.2, 0.0), V3(0.3, 0.2, 0.05)], [V3(-0.3, -0.2, 0.05), V3(-0.15, -0.2, 0.0), V3(0, -0.2, 0.03), V3(0.15, -0.2, 0.0), V3(0.3, -0.2, 0.05)]].reversed()), Ink(0xe9e4d6)); for k in 0..<7 { for e: Float in [-1, 1] { m.add(box(0.22, k == 0 ? 0.03 : 0.012, 0.003), 0x55524c, e * 0.15, 0.15 - Float(k) * 0.048, 0.02) } } },
+      one { m in m.add(soft(0.068, 0.142, 0.009, 0.004), Ink(0x15171c, gloss: 0.9)) },
+      one { m in m.add(bar([V3(0, -0.08, 0), V3(0, 0.07, 0)], 0.008, 6), steel); m.add(ring(0.018, 0.007, turn: 4.4, 10), steel, 0, 0.088, 0, rz: -0.6) },
+      one { m in m.add(soft(0.24, 0.05, 0.18, 0.006), Ink(0xd6357f)); m.add(box(0.225, 0.004, 0.165), 0xfdf6e8, 0, 0.026, 0); for k in 0..<12 { m.add(ball(0.021, 8), Ink(0xe8a02a, gloss: 0.3), -0.08 + Float(k % 4) * 0.053, 0.04, -0.05 + Float(k / 4) * 0.05) } },
+      one { m in for k in 0..<3 { m.add(lathe([V2(0, 0), V2(0.062, 0), V2(0.065, 0.05), V2(0.063, 0.052), V2(0, 0.052)], 18), steel, 0, Float(k) * 0.054, 0) }; m.add(bar([V3(-0.068, 0.01, 0), V3(-0.07, 0.17, 0), V3(-0.03, 0.2, 0), V3(0.03, 0.2, 0), V3(0.07, 0.17, 0), V3(0.068, 0.01, 0)], 0.004, 5), steel) },
+      one { m in m.add(soft(0.3, 0.2, 0.22, 0.004), Ink(0xb98d5a)); m.add(box(0.302, 0.03, 0.222), Ink(0xd8b98a, gloss: 0.5)) },
+    ]
+    pigeon = one { m in m.add(Clay(lumps: [(.egg(V3(0, 0, 0), V3(0.045, 0.047, 0.095)), 0), (.ball(V3(0, 0.07, 0.068), 0.027), 0.035), (.limb(V3(0, 0.0, -0.07), V3(0, -0.012, -0.16), 0.03, 0.02), 0.03)]).mesh(V3(-0.07, -0.07, -0.2), V3(0.07, 0.12, 0.13), 0.011), Ink(0x7b8494, gloss: 0.25)); m.add(ring(0.029, 0.007, 12), Ink(0x4d8a6e, gloss: 0.8), 0, 0.045, 0.058, rx: 1.2); m.add(rod(0.001, 0.006, 0.024, 6), 0x3a3430, 0, 0.068, 0.102, rx: .pi / 2); for e: Float in [-1, 1] { m.add(ball(0.0045, 6), Ink(0xd8641e, gloss: 1), e * 0.022, 0.078, 0.082); m.add(rod(0.004, 0.004, 0.05, 5), 0xc0604a, e * 0.018, -0.062, 0.01) } }
+    wing = one { m in m.add(sheet([[V3(0, 0, 0.06), V3(0.1, 0.012, 0.055), V3(0.2, 0.004, 0.01)], [V3(0, 0, 0), V3(0.11, 0.012, -0.01), V3(0.23, 0.0, -0.05)], [V3(0, 0, -0.07), V3(0.09, 0.008, -0.075), V3(0.17, 0.0, -0.09)]], thick: 0.006), Ink(0x9aa2b0)) }
+    mouse = one { m in m.add(Clay(lumps: [(.egg(V3(0, 0.022, 0), V3(0.021, 0.02, 0.042)), 0), (.egg(V3(0, 0.022, 0.045), V3(0.012, 0.012, 0.022)), 0.015)]).mesh(V3(-0.04, -0.01, -0.06), V3(0.04, 0.06, 0.08), 0.008), Ink(0x5d5650)); m.add(bar([V3(0, 0.016, -0.04), V3(0.01, 0.01, -0.08), V3(-0.008, 0.008, -0.13)], 0.0022, 4), 0xa07f78); for e: Float in [-1, 1] { m.add(ball(0.009, 6), 0x7d6c66, e * 0.013, 0.04, 0.034) } }
+    puddle = one { m in m.add(slab((0..<22).map { k -> V2 in let a = Float(k) / 22 * 2 * .pi, r = 1 + 0.18 * sin(a * 3 + 1) + 0.1 * sin(a * 5); return V2(cos(a) * r, sin(a) * r) }, 0.004), Ink(0xffffff, gloss: 0.9, slot: 1), 0, 0.002, 0, rx: -.pi / 2) }
+    blank = one { m in m.add(sheet([[V3(-0.105, 0.004, -0.148), V3(0, 0.012, -0.148), V3(0.105, 0.002, -0.148)], [V3(-0.105, 0, 0), V3(0, 0.016, 0), V3(0.105, 0.006, 0)], [V3(-0.105, 0.006, 0.148), V3(0, 0.008, 0.148), V3(0.105, 0, 0.148)]].reversed(), thick: 0.001), 0xf6f3ea) }
+    ribbon = one { m in for k in 0..<3 { m.add(sheet([[V3(-0.006, 0, 0), V3(0.006, 0, 0)], [V3(-0.006, -0.1, 0.02), V3(0.006, -0.1, 0.02)], [V3(-0.006, -0.22, 0.0), V3(0.006, -0.22, 0.0)]].reversed(), thick: 0.001), Ink([0xd6357f, 0xf5c518, 0x2fae6a][k]), Float(k) * 0.12 - 0.12, 0, 0) } }
+    ringLight = one { m in m.add(ring(0.0135, 0.0035, 14), Ink(0xff4a30, glow: 0.7, dims: true)) } // lights up at the microphone of whoever has the floor
+    led = one { m in m.add(ball(0.011, 8), Ink(0xffffff, glow: 0.6, slot: 2, dims: true)) }
+    shutter = one { m in for k in 0..<10 { m.add(box(0.05, 0.92 / 10, 1, cell: 3), Ink(k % 2 == 0 ? 0x8d9896 : 0x7c8785, gloss: 0.3), 0, -0.05 - Float(k) * 0.1, 0) } } // hangs from zero, one metre each way
+    let tyre: Ink = 0x1d1d1f, glassy = Ink(0x38444c, gloss: 0.9); func wheel(_ m: inout Mesh, _ r: Float, _ x: Float, _ z: Float) { m.add(rod(r, r, 0.11, 14), tyre, x, r, z, rz: .pi / 2); m.add(rod(r * 0.5, r * 0.5, 0.115, 10), Ink(0xb9bec2, gloss: 0.6), x, r, z, rz: .pi / 2) }
+    auto = one { m in let green = Ink(0x2f7a4f, gloss: 0.4), yellow = Ink(0xe0b02e, gloss: 0.35); m.add(soft(1.25, 0.55, 1.75, 0.12, steps: 1), green, 0, 0.62, -0.25); m.add(soft(0.75, 0.62, 0.62, 0.16, steps: 1), green, 0, 0.7, 0.85); m.add(soft(1.3, 0.1, 2.0, 0.05, steps: 1), yellow, 0, 1.72, -0.1); m.add(soft(1.26, 0.75, 0.1, 0.05, steps: 1), yellow, 0, 1.3, -1.08); for e: Float in [-1, 1] { m.add(box(0.05, 0.85, 0.05), 0x23262a, e * 0.58, 1.3, 0.72); m.add(box(0.05, 0.85, 0.05), 0x23262a, e * 0.6, 1.3, -0.4) }; m.add(box(1.05, 0.6, 0.03), glassy, 0, 1.36, 0.86, rx: -0.25); m.add(ball(0.09, 10), Ink(0xfff1d0, glow: 0.4, dims: true), 0, 0.86, 1.18); wheel(&m, 0.21, 0, 1.0); wheel(&m, 0.21, -0.55, -0.75); wheel(&m, 0.21, 0.55, -0.75); m.add(ball(0.13, 10), 0x4a3226, 0, 1.38, 0.35); m.add(soft(0.42, 0.5, 0.24, 0.1, steps: 1), 0x9a8a62, 0, 1.02, 0.32) }
+    scooter = one { m in let c = Ink(0xffffff, gloss: 0.6, slot: 2); m.add(soft(0.3, 0.34, 0.75, 0.12, steps: 1), c, 0, 0.55, -0.35); m.add(soft(0.34, 0.6, 0.12, 0.05, steps: 1), c, 0, 0.65, 0.5, rx: 0.2); m.add(box(0.26, 0.05, 0.6), 0x2a2c2e, 0, 0.33, 0.15); m.add(bar([V3(-0.32, 1.02, 0.4), V3(0, 1.0, 0.48), V3(0.32, 1.02, 0.4)], 0.018, 6), 0x2a2c2e); m.add(ball(0.075, 10), Ink(0xfff1d0, glow: 0.4, dims: true), 0, 0.95, 0.56); wheel(&m, 0.22, 0, 0.62); wheel(&m, 0.22, 0, -0.55); m.add(soft(0.4, 0.55, 0.26, 0.11, steps: 1), Ink(0xffffff, slot: 4), 0, 1.02, -0.25); m.add(ball(0.14, 12), Ink(0xffffff, gloss: 0.6, slot: 3), 0, 1.45, -0.2); for e: Float in [-1, 1] { m.add(bar([V3(e * 0.18, 1.2, -0.2), V3(e * 0.3, 1.02, 0.1), V3(e * 0.3, 1.02, 0.36)], 0.045, 6), Ink(0xffffff, slot: 4)); m.add(bar([V3(e * 0.12, 0.78, -0.2), V3(e * 0.17, 0.72, 0.15), V3(e * 0.14, 0.38, 0.2)], 0.06, 6), 0x33363d) } }
+    car = one { m in let c = Ink(0xffffff, gloss: 0.8, slot: 2); m.add(soft(1.55, 0.55, 3.5, 0.18, steps: 1), c, 0, 0.6, 0); m.add(soft(1.4, 0.5, 1.9, 0.2, steps: 1), c, 0, 1.08, -0.15); m.add(soft(1.42, 0.36, 1.6, 0.14, steps: 1), glassy, 0, 1.08, -0.15); m.add(box(1.2, 0.36, 1.92), glassy, 0, 1.08, -0.15); for e: Float in [-1, 1] { wheel(&m, 0.29, e * 0.7, 1.1); wheel(&m, 0.29, e * 0.7, -1.1); m.add(ball(0.09, 8), Ink(0xfff1d0, glow: 0.4, dims: true), e * 0.55, 0.66, 1.72) } }
+    flyer = one { m in m.add(sheet([[V3(-0.5, 0.12, 0), V3(0, 0, 0.1), V3(0.5, 0.12, 0)], [V3(-0.42, 0.1, -0.1), V3(0, -0.01, -0.12), V3(0.42, 0.1, -0.1)]], thick: 0.01), Ink(0x23262a)) } // a bird far away, wings one metre
+    bat = one { m in // handle at zero, blade away from you
+      let line = [V2(-0.054, 0), V2(0.054, 0), V2(0.054, 0.5), V2(0.03, 0.57), V2(-0.03, 0.57), V2(-0.054, 0.5)]
+      m.add(slab(line, 0.03), wood, 0, 0.22, 0); m.add(slab(line.map { V2($0.x * 0.55, $0.y * 0.94 + 0.02) }, 0.056), wood, 0, 0.22, -0.004); m.add(rod(0.0165, 0.0165, 0.3, 12), Ink(0x1c4fa0, gloss: 0.2), 0, 0.07, 0); m.add(box(0.075, 0.13, 0.034), Ink(0xc22f22), 0, 0.62, 0) }
+    board = one { m in m.add(soft(0.42, 0.024, 0.145, 0.008), Ink(0xd8d0bc, gloss: 0.2)); for r in 0..<5 { for k in 0..<14 { m.add(soft(0.0235, 0.013, 0.0215, 0.004, steps: 1), Ink((r == 0 && k == 0) || (r == 4 && k > 12) ? 0xc4472d : k == 0 || k == 13 ? 0xa9a08c : 0xf4eedd), -0.182 + Float(k) * 0.028, 0.017, -0.05 + Float(r) * 0.026) } } }
+    pump = one { m in // pichkari: a brass-coloured tube with a plunger, points along minus z
+      m.add(lathe([V2(0, -0.2), V2(0.034, -0.2), V2(0.034, 0.17), V2(0.03, 0.19), V2(0.0075, 0.22), V2(0.0065, 0.27), V2(0, 0.27)], 18), Ink(0xd6357f, gloss: 0.7), 0, 0, 0, rx: -.pi / 2); m.add(rod(0.008, 0.008, 0.2, 8), Ink(0xf5c518, gloss: 0.6), 0, 0, 0.3, rx: .pi / 2); m.add(rod(0.012, 0.012, 0.11, 10), Ink(0xf5c518, gloss: 0.6), 0, 0, 0.4, rz: .pi / 2); for z: Float in [-0.13, 0.0, 0.13] { m.add(ring(0.0345, 0.004, 20), Ink(0x2fae6a, gloss: 0.6), 0, 0, z) } }
+    slipper = part[Kind.chappal.rawValue]; duck = part[Kind.duck.rawValue]
+    crumb = one { $0.add(box(1, 0.7, 1), Ink(0xffffff, slot: 1)) }; drop = one { $0.add(ball(1, 8), Ink(0xffffff, gloss: 0.5, slot: 1)) }; marigold = one { $0.add(ball(1, 8), Ink(0xe8901c)) }
+    hour = one { $0.add(box(0.016, 0.15, 0.006), 0x14110f, 0, 0.055, 0) }; minute = one { $0.add(box(0.011, 0.23, 0.006), 0x14110f, 0, 0.09, 0.006) }; second = one { $0.add(box(0.005, 0.25, 0.004), 0xc22f22, 0, 0.085, 0.012) }
+    bell = one { m in m.add(lathe([V2(0.052, 0), V2(0.05, 0.02), V2(0.036, 0.042), V2(0.012, 0.052), V2(0, 0.053)], 22), Ink(0xd9b45b, gloss: 1)); m.add(rod(0.007, 0.007, 0.02, 10), Ink(0xc6cbd0, gloss: 1), 0, 0.06, 0); m.add(rod(0.056, 0.058, 0.012, 22), Ink(0x3a2418, gloss: 0.4), 0, -0.004, 0) }
+  }
+}
